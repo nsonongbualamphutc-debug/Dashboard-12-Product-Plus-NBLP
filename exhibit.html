@@ -79,7 +79,7 @@ button{font:inherit;color:inherit}
 body.touch .joy{display:block}
 /* intro: แผงลอยเหนือภาพมุมสูงที่หมุนอยู่ */
 .intro{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 104px);z-index:30;width:min(440px,calc(100vw - 36px));transition:opacity .6s,transform .6s,visibility .6s}
-.intro.off{opacity:0;visibility:hidden;transform:translateY(20px)}
+.intro.off{opacity:0;visibility:hidden;transform:translateY(20px);pointer-events:none}
 .intro .in{padding:24px 26px 22px;border-radius:26px;background:var(--glass-b)}
 .intro .row{display:flex;align-items:center;gap:14px}
 .intro img.s{width:58px;height:58px;flex:0 0 auto}
@@ -98,9 +98,9 @@ body.touch .joy{display:block}
 .load{margin-top:14px;height:4px;border-radius:4px;background:rgba(213,6,84,.12);overflow:hidden}
 .load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E8559A,#D50654);transition:width .25s}
 .veil{position:fixed;inset:0;z-index:29;background:radial-gradient(1400px 900px at 50% 40%,rgba(255,240,246,0),rgba(40,10,25,.28));pointer-events:none;transition:opacity .8s}
-.veil.off{opacity:0}
+.veil.off{opacity:0;pointer-events:none}
 .booting{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#F7E8EE;transition:opacity .6s,visibility .6s;font-family:var(--f-head);color:#7A5A6A}
-.booting.off{opacity:0;visibility:hidden}
+.booting.off{opacity:0;visibility:hidden;pointer-events:none}
 .booting .b{text-align:center}.booting img{width:72px;height:72px;animation:bp 1.6s ease-in-out infinite}
 @keyframes bp{50%{transform:scale(1.08)}}
 @media (max-width:600px){.intro{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 96px)}.intro .in{padding:18px}.stats b{font-size:20px}}
@@ -547,7 +547,7 @@ img.md{width:30px;height:30px;object-fit:contain;display:block;margin:-4px auto}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="data.js?v=e9a734c4"></script>
+<script src="data.js?v=732ede5f"></script>
 <script>if(/[?&]stage=1/.test(location.search))document.body.classList.add('stage')</script>
 <script>
 /* =====================================================================

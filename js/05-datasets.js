@@ -27,7 +27,6 @@ function dsAgg(rows,ds){const ys=[...new Set(rows.map(r=>r.year))].sort();const 
   const v=(f)=>rows.filter(f).reduce((a,r)=>a+(r.value||0),0);const has=(f)=>rows.some(r=>f(r)&&r.value!=null);return{ys,ts,v,has}}
 /* ข้อมูลจริงที่หน่วยงานส่งแล้ว (ฝังไว้ใน DATASETS[].rows) → โหลดเข้าระบบทันที */
 DATASETS.forEach(ds=>{if(ds.rows&&ds.rows.length&&!DSX.store[ds.code])DSX.store[ds.code]={rows:ds.rows.map(([y,d,t,v])=>({year:y,dist:d||'รวมทั้งจังหวัด',type:t||'รวม',value:v,unit:ds.unit,src:ds.source,item:ds.item})),src:'real',name:ds.file+'.xlsx'}});
-const dsYears=ds=>ds.years.map(y=>yCE(y));
 function dsTemplate(rows){download(rows.file+'.csv',[csvRow(TIDY_COLS),...rows.list.map(r=>csvRow(r))].join('\n'))}
 function dsTemplateRows(ds){const L0=[];const types=ds.types&&ds.types.length?ds.types:[''];const dists=ds.district?DISTRICTS:['รวมทั้งจังหวัด'];
   ds.years.forEach(y=>dists.forEach(d=>types.forEach(t=>L0.push([y,'หนองบัวลำภู',d,ds.item,t,'',ds.unit,ds.source]))));return{file:ds.file||ds.code,list:L0}}
@@ -110,6 +109,15 @@ function dsSection(p){const L0=dsOf(p.id);const codes=new Set(L0.map(d=>d.code))
     <details class="dsx-wait"${L0.length?'':' open'}><summary>${L('รายการตามแบบสำรวจที่ยังไม่มีไฟล์','Survey items without a file yet')} <b>${wait.length}</b> ${L('รายการ · ดาวน์โหลดแม่แบบได้','· templates available')}</summary>
       <div class="dsx-chips">${wait.map(d=>`<button type="button" class="dsx-chip" data-dstw="${d.code}" title="${L('ดาวน์โหลดแม่แบบตาราง','Download template')}"><code>${d.code}</code>${esc(d.n)}${d.vt==='district'?`<i>${L('รายอำเภอ','by district')}</i>`:''}${ic('down')}</button>`).join('')}</div></details>
   </section>`}
+/* วาดกราฟเมื่อการ์ดใกล้เข้าจอเท่านั้น (หน้าภาพรวมมีหลายร้อยการ์ด · หน้าสินค้าแทนที่ส่วนนี้ทันที) */
+let DS_IO=null;const DS_DRAW=new WeakMap();
+function dsLazy(el,draw){
+  if(!('IntersectionObserver'in window)){draw();return}
+  if(!DS_IO)DS_IO=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;DS_IO.unobserve(en.target);
+    const fn=DS_DRAW.get(en.target);DS_DRAW.delete(en.target);if(fn&&en.target.isConnected)fn()}),{rootMargin:'400px 0px'});
+  DS_DRAW.set(el,draw);DS_IO.observe(el)}
+/* เปลี่ยนหน้าแล้ว: เลิกเฝ้าการ์ดของหน้าเดิม */
+{const _kc=killCharts;killCharts=function(){if(DS_IO){DS_IO.disconnect();DS_IO=null}_kc()}}
 function dsBind(p,root){
   dsOf(p.id).forEach(ds=>{const el=$('#dsx-'+ds.code,root);if(!el)return;
     const re=()=>{el.outerHTML=dsCard(ds,p);dsBind1(ds,p)};
@@ -120,9 +128,8 @@ function dsBind(p,root){
       $('[data-dst]',e).onclick=()=>dsTemplate(dsTemplateRows(ds));
       $('.dsx-up input',e).onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const rows=await dsReadFile(f);DSX.store[ds.code]={rows:dsNorm(rows),src:'file',name:f.name};toast(L('นำเข้าไฟล์แล้ว ','Loaded ')+rows.length+L(' แถว (แสดงเฉพาะเครื่องนี้)',' rows (this device only)'));re2()}catch(err){toast(L('อ่านไฟล์ไม่ได้: ','Cannot read file: ')+err.message)}};
       $('[data-dsapi]',e).onclick=async()=>{const v=$('.dsx-rid input',e).value.trim();SET.dsres=SET.dsres||{};SET.dsres[ds.code]=v;saveSet();if(!v){toast(L('กรุณาวาง resource_id','Paste a resource_id'));return}await dsFetch(ds);re2()};
-      $$('.dsx [data-act],.dsx a').forEach(()=>{});
       if(typeof FX!=='undefined'&&FX.glueNode)FX.glueNode(e);
-      dsDraw(ds,p)}
+      dsLazy(e,()=>dsDraw(ds,p))}
     function re2(){const e=$('#dsx-'+ds.code);if(!e)return;killDs(ds);e.outerHTML=dsCard(ds,p);dsBind1(ds,p)}
     dsBind1(ds,p);
     if(dsRid(ds)&&!DSX.store[ds.code])dsFetch(ds).then(ok=>{if(ok)re2()});

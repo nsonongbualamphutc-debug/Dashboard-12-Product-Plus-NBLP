@@ -2,81 +2,13 @@
    12 Plus+ · pages.js — ตัวแสดงผลแต่ละหน้า
    ===================================================================== */
 const PAGE_R={};
-const GNAME=id=>GROUPS.find(g=>g.id===id)?.name||'';
-const totalItems=()=>sum(P.map(p=>p.inds.length));
 const readyAll=()=>P.reduce((a,p)=>{p.ready.forEach(r=>{a.n+=r.n;a.ok+=r.ok;a.real+=r.real});return a},{n:0,ok:0,real:0});
 const kpi=(l,v,u,d,dcls,src)=>`<div class="kpi"><span class="l">${l}</span><span class="v">${v}<small>${u||''}</small></span><span class="d ${dcls||''}">${d||''}</span><span class="src">${src||''}</span></div>`;
 const grTxt=(c,q)=>q?`${c>=q?'▲':'▼'} ${pct(c/q-1)} เทียบ${prevLabel()}`:'ไม่มีข้อมูลเปรียบเทียบ';
 
 /* ================= หน้าหลัก (ปก) ================= */
-PAGE_R.cover=page=>{
-  const tot=sum(P.map(p=>periodVal(p,S.y))),prod=sum(P.map(p=>p.prodY[S.y])),R0=readyAll();
-  const chip=p=>`<a href="${pFile(p.id)}">${badge(p,{label:false})}${pad2(p.id)} · ${esc(p.name)}</a>`;
-  page.innerHTML=`
-  <section class="cv">
-    <div class="bg" role="img" aria-label="สินค้าอัตลักษณ์ 14 รายการของจังหวัดหนองบัวลำภู"></div>
-    <div class="cv-top"><img src="img/seal.png" alt="ตราจังหวัดหนองบัวลำภู"><span class="org"><b>จังหวัดหนองบัวลำภู</b><span>Nong Bua Lam Phu Province</span></span><span class="x">×</span><img class="gd" src="img/gd-catalog.png" alt="ระบบบัญชีข้อมูลจังหวัด"><span class="sp"></span>
-      <a class="btn btn-o" href="apistatus.html" style="background:rgba(255,255,255,.7);color:#10211A;border-color:rgba(20,35,28,.15)">${ic('db')} สถานะข้อมูล</a></div>
-    <div class="cv-main">
-      <span class="eyebrow" style="color:#8A6420">Dashboard เกษตรมูลค่าสูง</span>
-      <div class="wm">12 Plus<sup>+</sup></div>
-      <h1>สินค้าอัตลักษณ์หนองบัวลำภู<br>จากแผ่นดินลุ่มภู สู่ตลาดทั่วโลก</h1>
-      <p>ติดตามการผลิตและการขายของดี 14 รายการของจังหวัด ตั้งแต่แหล่งผลิต การแปรรูป ไปจนถึงมือผู้ซื้อ พร้อมแหล่งที่มาของข้อมูลทุกตัวเลข</p>
-      <div class="cv-stats"><div><b>14</b><span>สินค้าอัตลักษณ์</span></div><div><b>${fmtBaht(tot).n}</b><span>${fmtBaht(tot).u} · ${periodLabel()}</span></div><div><b>${nf.format(prod)}</b><span>เกษตรกรและผู้ผลิต</span></div><div><b>${R0.ok}/${R0.n}</b><span>รายการข้อมูลที่หน่วยงานมี</span></div></div>
-      <div class="cta"><a class="btn btn-f" href="overview.html" style="padding:12px 22px;font-size:15px">เข้าสู่แดชบอร์ด ${ic('arrowR')}</a><a class="btn btn-o" href="${pFile(1)}" style="background:rgba(255,255,255,.7);color:#10211A;border-color:rgba(20,35,28,.15)">${ic('play')} เริ่มชมสินค้าชิ้นแรก</a></div>
-    </div>
-    <div class="marq" aria-label="สินค้าอัตลักษณ์ทั้ง 14 รายการ"><div class="marq-in">${P.map(chip).join('')}${P.map(chip).join('')}</div></div>
-  </section>
-  <section class="cv-sec">
-    <div class="ph-title"><div><span class="eyebrow">เลือกชมสินค้า</span><h1>ของดี 14 อย่าง เรียงตามแบบสำรวจรายการข้อมูล</h1></div><a class="btn btn-o" href="overview.html">ดูภาพรวมทั้งหมด ${ic('arrowR')}</a></div>
-    <div class="tiles">${P.map(tile).join('')}</div>
-  </section>
-  <section class="cv-sec" style="padding-top:0">
-    <div class="qlinks">
-      <a class="ql" href="overview.html">${ic('grid')}<b>ภาพรวม 14 สินค้า</b><span>มูลค่า การเติบโต และความพร้อมข้อมูล</span></a>
-      <a class="ql" href="report.html">${ic('report')}<b>รายงานและบทวิเคราะห์</b><span>สรุปผู้บริหาร ตารางตัวชี้วัด และข้อมูลที่ต้องเติม</span></a>
-      <a class="ql" href="sources.html">${ic('source')}<b>แหล่งข้อมูลและที่มา</b><span>ทะเบียนรายการข้อมูลและหน่วยงานเจ้าของ</span></a>
-      <a class="ql" href="apistatus.html">${ic('api')}<b>สถานะการเชื่อมต่อ</b><span>ตัวเลขไหนมาจาก API และสดแค่ไหน</span></a>
-      <a class="ql" href="entry.html">${ic('lock')}<b>กรอกข้อมูล</b><span>สำหรับหน่วยงานเจ้าของข้อมูล</span></a>
-    </div>
-    <div class="live-bn"><span class="lg"><img src="img/seal.png" alt=""><span style="color:#8A6420;font-family:var(--f-latin)">×</span><img src="img/gd-catalog.png" alt=""></span><span><b>เชื่อมต่อระบบบัญชีข้อมูลจังหวัด (GD Catalog)</b><span>รอข้อมูลเข้าระบบ · เมื่อหน่วยงานนำข้อมูลขึ้นระบบ ตัวเลขบนแดชบอร์ดจะอัปเดตอัตโนมัติ</span></span><a class="btn" href="apistatus.html" style="background:#fff;color:#0F4A37">ดูสถานะ ${ic('arrowR')}</a></div>
-  </section>`;
-};
-function tile(p){const c=periodVal(p,S.y),q=periodVal(p,S.y-1),g=q?c/q-1:null;
-  return`<a class="tile" href="${pFile(p.id)}"><div class="ph" style="background-image:url(${IMG('kv',p.id)})"></div>${badge(p,{label:false})}<span class="no">${pad2(p.id)}</span>
-  <span class="tx"><b>${esc(p.name)}</b><span>${fB(c)} ${g==null?'':`<em style="font-style:normal;color:${g>=0?'#7BE0A6':'#FFA597'}">${g>=0?'▲':'▼'}${Math.abs(g*100).toFixed(1)}%</em>`}</span></span></a>`}
 
 /* ================= ภาพรวม ================= */
-PAGE_R.overview=page=>{
-  const tot=sum(P.map(p=>periodVal(p,S.y))),pre=sum(P.map(p=>periodVal(p,S.y-1)||0)),prod=sum(P.map(p=>p.prodY[S.y])),R0=readyAll();
-  const ex=tot-periodVal(byId(2),S.y),exp=pre-(periodVal(byId(2),S.y-1)||0);
-  page.innerHTML=`
-  <section class="ov-hero"><div class="bg"></div><div class="ov-txt">
-    <span class="eyebrow">ภาพรวม · ${periodLabel()}</span>
-    <h1>ของดี <em>14 อย่าง</em><br>จากแผ่นดินหนองบัวลำภู</h1>
-    <p>มูลค่าการจำหน่าย การเติบโต และความพร้อมของข้อมูลทุกสินค้าในหน้าเดียว แตะการ์ดสินค้าเพื่อดูเรื่องราว ตัวเลข และแหล่งซื้อ</p>
-    <div class="cta"><a class="btn btn-f" href="${pFile(1)}">เริ่มชมสินค้าชิ้นแรก ${ic('arrowR')}</a><button class="btn btn-o" type="button" data-act="present" style="background:rgba(255,255,255,.7);color:#10211A">${ic('play')} นำเสนอเต็มจอ</button></div></div></section>
-  <div class="kpis">
-    ${kpi('มูลค่าจำหน่ายรวม 14 สินค้า',fmtBaht(tot).n,fmtBaht(tot).u,grTxt(tot,pre),tot>=pre?'pos':'neg',pill('sim'))}
-    ${kpi('มูลค่ารวม ไม่รวมอ้อย',fmtBaht(ex).n,fmtBaht(ex).u,grTxt(ex,exp),ex>=exp?'pos':'neg','ดูสินค้าชุมชนโดยไม่ถูกอ้อยกลบ')}
-    ${kpi('เกษตรกร ช่างทอ และผู้ผลิต',nf.format(prod),'ราย','รวม 14 สินค้า · ปี '+S.y,'',pill('sim'))}
-    ${kpi('รายการข้อมูลที่หน่วยงานมี',R0.ok,'/ '+R0.n,'ส่งค่าจริงแล้ว '+R0.real+' รายการ','',pill('real')+' จากแบบสำรวจ')}
-  </div>
-  <section><div class="card-h"><h3 style="font-size:18px">สินค้าอัตลักษณ์ 14 รายการ</h3><span class="note">เรียงตามแบบสำรวจรายการข้อมูล · แตะเพื่อดูรายละเอียด</span></div><div class="tiles">${P.map(tile).join('')}</div></section>
-  <div class="grid-2">
-    <div class="card"><div class="card-h"><h3>มูลค่ารวมรายเดือน</h3><span class="note">ปี ${S.y} เทียบ ${S.y-1}</span></div><div class="chart-box"><canvas id="oMonth"></canvas></div></div>
-    <div class="card"><div class="card-h"><h3>อันดับมูลค่า (ไม่รวมอ้อย)</h3><span class="note">${periodLabel()}</span></div><div class="chart-box" style="height:330px"><canvas id="oRank"></canvas></div></div>
-  </div>
-  <section class="card"><div class="card-h"><h3>ความพร้อมข้อมูลรายสินค้า</h3><span class="note">รายการที่หน่วยงานแจ้งว่ามีข้อมูล / รายการทั้งหมด</span></div>
-    <div class="scroll-x"><table class="t"><thead><tr><th>สินค้า</th><th>หน่วยงานหลัก</th>${CHAPTERS.map(c=>`<th class="r">${c.t}</th>`).join('')}<th class="r">ส่งค่าจริง</th></tr></thead>
-    <tbody>${P.map(p=>`<tr><td><a href="${pFile(p.id)}" style="font-family:var(--f-head)">${pad2(p.id)} ${esc(p.name)}</a></td><td style="color:var(--muted)">${esc(p.agency)}</td>${p.ready.map(r=>{const x=r.ok/r.n;return`<td class="r"><span class="cell num" style="background:${x?`color-mix(in srgb,var(--good) ${Math.round(15+x*70)}%,var(--surface))`:'var(--surface-3)'};color:${x>.6?'#fff':'var(--ink)'}">${r.ok}/${r.n}</span></td>`}).join('')}<td class="r num">${sum(p.ready.map(r=>r.real))||'–'}</td></tr>`).join('')}</tbody></table></div></section>`;
-  const ms=S.y===LAST.y?LAST.m:12;
-  mk('oMonth',{type:'bar',data:{labels:MONTHS,datasets:[{type:'bar',label:'ปี '+S.y,data:MONTHS.map((_,k)=>k>=ms?null:sum(P.map(p=>p.m[S.y][k]))),backgroundColor:css('--forest')||'#0F4A37',borderRadius:6,maxBarThickness:28,order:2},
-    {type:'line',label:'ปี '+(S.y-1),data:MONTHS.map((_,k)=>sum(P.map(p=>p.m[S.y-1]?.[k]))),borderColor:css('--gold'),backgroundColor:css('--gold'),borderWidth:2,pointRadius:2.5,tension:.35,order:1}]},options:baseOpts()});
-  const rk=[...P].filter(p=>p.id!==2).sort((a,b)=>periodVal(b,S.y)-periodVal(a,S.y));
-  mk('oRank',{type:'bar',data:{labels:rk.map(p=>p.name),datasets:[{label:'มูลค่า',data:rk.map(p=>periodVal(p,S.y)),backgroundColor:rk.map(p=>p.pa),borderRadius:5,maxBarThickness:18}]},
-    options:baseOpts({indexAxis:'y',onClick:(e,els)=>{if(els[0])go(pFile(rk[els[0].index].id))},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fB(c.raw)}}},scales:{x:{grid:{color:css('--line')},border:{display:false},ticks:{color:css('--muted'),callback:v=>fShort(v),font:{family:'Kanit',size:10}}},y:{grid:{display:false},border:{display:false},ticks:{color:css('--ink'),font:{family:'Kanit',size:12}}}}})});
-};
 
 /* ================= หน้าสินค้า ================= */
 function vizOf(d,p){
@@ -111,71 +43,6 @@ function vsBody(p){
     return`<div class="chap"><div class="chap-h"><span class="chap-no">${pad2(c.k+1)}</span><div><h3>${c.t}<em>${c.en}</em></h3><p>${c.d} · ${L.length} รายการ</p></div><div class="ringw">${ring(r.ok,r.n)}<span>หน่วยงานมีข้อมูล<br>${r.ok} จาก ${r.n} รายการ</span></div></div>
     <div class="vgrid">${L.map((d,i)=>vcard(d,p,i===fi)).join('')}</div></div>`}).join('');
 }
-PAGE_R.product=(page,p)=>{
-  const cur=periodVal(p,S.y),pre=periodVal(p,S.y-1),gr=pre?cur/pre-1:null;
-  const price=S.mode==='M'?p.priceY[S.y]*(1+(p.season[S.m-1]-8)/-200):p.priceY[S.y],vol=cur/price;
-  const isReal=p.real&&S.y===ANCHOR&&S.mode==='Y';const peakIdx=p.season.indexOf(Math.max(...p.season));
-  const R0=p.ready.reduce((a,r)=>({n:a.n+r.n,ok:a.ok+r.ok,real:a.real+r.real}),{n:0,ok:0,real:0});
-  const shops=SHOPS[p.id]||[];const ags=[...new Set(p.inds.map(d=>d.ag))];
-  const i=P.indexOf(p),prv=P[(i+P.length-1)%P.length],nxt=P[(i+1)%P.length];
-  const vid=SET.video&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const api=DS.cache[p.id];
-  page.innerHTML=`
-  <section class="hero" aria-label="${esc(p.name)}">
-    <div class="hero-bg" aria-hidden="true" style="background-image:url(${IMG('kv',p.id)})"></div>
-    <div class="hero-txt"><span class="big-no" aria-hidden="true">${pad2(p.id)}</span>
-      <div class="rank"><span class="chip-no">สินค้าอัตลักษณ์ ${pad2(p.id)}/14</span><span class="eyebrow">${GNAME(p.g)}</span></div>
-      <h1>${esc(p.name)}<span class="en">${esc(p.en)}</span></h1>
-      <div class="tagline">${esc(p.tagline)}</div><p class="story">${esc(p.story)}</p>
-      <div class="hl">${p.hl.map(h=>`<span>${esc(h)}</span>`).join('')}</div>
-      <div class="price-row">
-        <div class="price"><small>ราคาเฉลี่ย ${S.y}</small><b class="num">${nf.format(Math.round(p.priceY[S.y]))}</b> <small style="display:inline">${esc(p.priceU)}</small></div>
-        <div class="price"><small>มูลค่าจำหน่าย ${periodLabel()}</small><b class="num">${fmtBaht(cur).n}</b> <small style="display:inline">${fmtBaht(cur).u}</small></div>
-        <div class="price"><small>ฤดูกาลเด่น</small><b class="s">${MONTHS_FULL[peakIdx]}</b> <small style="display:inline">${esc(p.peakTxt)}</small></div>
-      </div>
-      <div class="cta"><a class="btn btn-p" href="#shops" data-jump="shops">ซื้อได้ที่ไหน ${ic('arrowR')}</a><a class="btn btn-o" href="#vs" data-jump="vs">เส้นทางจากแหล่งผลิตถึงผู้ซื้อ</a></div>
-    </div>
-    <div class="hero-media"><div class="media-frame" style="background-image:url(${IMG('poster',p.id)})">${vid?`<video src="video/clip-${pad2(p.id)}.mp4" poster="${IMG('poster',p.id)}" autoplay muted loop playsinline preload="metadata" aria-label="วิดีโอสินค้า ${esc(p.name)}"></video>`:''}<span class="live"><i></i>Showcase · No.${pad2(p.id)}</span></div>
-      ${badge(p,{spin:true})}${vid?`<button class="vbtn" type="button" id="vBtn" aria-label="หยุดวิดีโอ">${ic('pause')}</button>`:''}</div>
-  </section>
-  <div class="kpis">
-    ${kpi('มูลค่าการจำหน่าย · '+periodLabel(),fmtBaht(cur).n,fmtBaht(cur).u,grTxt(cur,pre),gr>=0?'pos':'neg',(isReal&&p.real.v?pill('real'):pill('sim'))+' '+esc(p.agency))}
-    ${kpi('ปริมาณผลผลิต/จำหน่าย',nf.format(Math.round(vol)),esc(p.volU),S.mode==='Y'?'สะสม '+periodLabel():'เดือน'+MONTHS_FULL[S.m-1],'',isReal&&p.real.vol?pill('real'):pill('sim'))}
-    ${kpi(esc(p.prodL),nf.format(p.prodY[S.y]),'ราย',p.prodY[S.y-1]?'▲ '+pct(p.prodY[S.y]/p.prodY[S.y-1]-1)+' จากปีก่อน':'ข้อมูลรายปี','pos',(isReal&&p.real.prod?pill('real'):pill('sim'))+' ข้อมูลรายปี')}
-    ${kpi('รายการข้อมูลที่หน่วยงานมี',R0.ok,'/ '+R0.n+' รายการ',R0.real?`ส่งค่าจริงแล้ว ${R0.real} รายการ`:'รอหน่วยงานส่งค่า','',`${api&&api.n?pill('api'):pill('wait')} ระบบบัญชีข้อมูลจังหวัด`)}
-  </div>
-  <div class="grid-2">
-    <div class="card"><div class="card-h"><h3>${S.mode==='Y'?'มูลค่าจำหน่ายรายเดือน':'มูลค่ารายเดือน · ไฮไลต์ '+MONTHS_FULL[S.m-1]}</h3><span class="note">ปี ${S.y} เทียบ ${S.y-1}</span></div><div class="chart-box"><canvas id="cMonth"></canvas></div></div>
-    <div class="card"><div class="card-h"><h3>${S.mode==='Y'?'มูลค่ารายปี':'เดือน'+MONTHS_FULL[S.m-1]+' ย้อนหลัง'}</h3><span class="note">${S.mode==='Y'&&S.y===LAST.y?'ปีล่าสุดถึง '+MONTHS[LAST.m-1]:''}</span></div><div class="chart-box"><canvas id="cYear"></canvas></div></div>
-  </div>
-  <section class="card" id="vs">
-    <div class="vs-head"><div><span class="eyebrow">Value story</span><h2>เส้นทางของ${esc(p.name)}</h2><p>จากแหล่งผลิต สู่การแปรรูป และถึงมือผู้ซื้อ · ${p.inds.length} รายการข้อมูลตามแบบสำรวจ</p></div>
-      <div class="row"><div class="seg" role="group" aria-label="รูปแบบการแสดงผล"><button type="button" data-vs="viz" aria-pressed="${store.get('nbl12-vsview','viz')==='viz'}">${ic('chart')} ภาพ</button><button type="button" data-vs="table" aria-pressed="${store.get('nbl12-vsview','viz')==='table'}">${ic('table')} ตาราง</button></div>
-      <button class="btn btn-g sm" type="button" id="vsCsv">${ic('down')} CSV</button></div></div>
-    <div id="vsBody" style="margin-top:16px">${vsBody(p)}</div>
-    <div class="src-line" style="margin-top:16px"><span><b>แหล่งที่มา</b> ${ags.map(esc).join(' · ')}</span><span><b>อ้างอิง</b> ${APP.survey}</span><span><b>การเชื่อมต่อ</b> ${api&&api.n?`API ${api.n} รายการ · ${new Date(api.t).toLocaleDateString('th-TH')}`:'รอข้อมูลเข้าระบบบัญชีข้อมูลจังหวัด'}</span><a href="sources.html">ทะเบียนข้อมูลทั้งหมด ›</a></div>
-  </section>
-  <section><div class="card-h"><h3 style="font-size:18px">แกลเลอรีสินค้า</h3><span class="note">แตะเพื่อดูภาพขยาย</span></div>
-    <div class="gal" id="gal">${[['b','พร้อมเสิร์ฟถึงมือคุณ','3/4'],['post','ภาพประชาสัมพันธ์','2/3'],['pack','บรรจุภัณฑ์','1/1'],['a','ต้นทางที่หนองบัวลำภู','16/9'],['shop','นำเสนอ','3/2'],['kv','Key Visual','16/9']].map(([k,t,r],j)=>`<figure data-i="${j}" style="aspect-ratio:${r}"><img src="${IMG(k,p.id)}" alt="${esc(p.name)} · ${t}" decoding="async"><figcaption>${t}</figcaption></figure>`).join('')}</div></section>
-  <div class="grid-3">
-    <div class="card"><div class="card-h"><h3>แหล่งผลิตรายอำเภอ</h3><span class="note">สัดส่วนมูลค่า</span></div><div class="chart-box sm"><canvas id="cDist"></canvas></div></div>
-    <div class="card"><div class="card-h"><h3>ช่องทางการจำหน่าย</h3><span class="note">% ของมูลค่า</span></div><div class="chart-box sm"><canvas id="cCh"></canvas></div></div>
-    <div class="card"><div class="card-h"><h3>ปฏิทินฤดูกาล</h3><span class="note">${esc(p.peakTxt)}</span></div>
-      <div class="season">${p.season.map((w,k)=>{const mx=Math.max(...p.season);return`<div class="${w===mx?'pk':''}"><i style="opacity:${(.15+.85*w/mx).toFixed(2)}" title="${MONTHS_FULL[k]}"></i>${MONTHS[k].replace('.','').slice(0,3)}</div>`}).join('')}</div>
-      <p class="note" style="font-size:13px;margin:12px 0 0">ช่วงสีเข้มคือช่วงที่มีสินค้ามาก เหมาะกับการสั่งซื้อ จัดกิจกรรมส่งเสริมการขาย และวางแผนรับซื้อล่วงหน้า</p></div>
-  </div>
-  <section class="card" id="shops"><div class="card-h"><h3>แหล่งซื้อ · ร้านค้าและกลุ่มผู้ผลิต</h3><span class="note">${shops.length?shops.length+' ร้าน (ข้อมูลจริง)':'รอข้อมูลร้านค้าจากหน่วยงาน'}</span></div>
-    <div class="shops">${shops.map((s,k)=>shopCard(p,s,k)).join('')}${shops.length<3?shopPlaceholder(p):''}</div></section>
-  <nav class="pn" aria-label="สินค้าก่อนหน้าและถัดไป"><a href="${pFile(prv.id)}" style="background-image:url(${IMG('kv',prv.id)})"><small>← สินค้าก่อนหน้า · ${pad2(prv.id)}</small><b>${esc(prv.name)}</b></a><a class="nx" href="${pFile(nxt.id)}" style="background-image:url(${IMG('kv',nxt.id)})"><small>สินค้าถัดไป · ${pad2(nxt.id)} →</small><b>${esc(nxt.name)}</b></a></nav>`;
-  $$('[data-jump]',page).forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'})});
-  $$('[data-vs]',page).forEach(b=>b.onclick=()=>{store.set('nbl12-vsview',b.dataset.vs);$$('[data-vs]',page).forEach(x=>x.setAttribute('aria-pressed',x===b));$('#vsBody').innerHTML=vsBody(p)});
-  $('#vsCsv').onclick=()=>download(`12plus_${pad2(p.id)}_${p.name}.csv`,[csvRow(['code','chapter','indicator','value','unit','year','agency','status']),...p.inds.map(d=>csvRow([d.code,CHAPTERS[d.s].t,d.n,d.val,d.u,d.per||ANCHOR,d.ag,ST_LABEL[DS.status(d)]]))].join('\n'));
-  const vb=$('#vBtn');if(vb)vb.onclick=()=>{const v=$('.media-frame video');if(!v)return;if(v.paused){v.play();vb.innerHTML=ic('pause')}else{v.pause();vb.innerHTML=ic('play')}};
-  $$('#gal figure').forEach(f=>f.onclick=()=>lightbox($$('#gal img').map(i=>[i.src,i.alt]),+f.dataset.i));
-  shops.forEach((s,k)=>{const el=document.getElementById('qr'+k);if(el&&window.QRCode)new QRCode(el,{text:mapUrl(s),width:120,height:120,correctLevel:QRCode.CorrectLevel.M})});
-  drawProductCharts(p);
-  if((SET.res||{})[p.id]&&!p._loaded){p._loaded=1;DS.loadProduct(p).then(r=>{if(R.page==='product'&&R.pid===p.id&&r.state==='ok')$('#vsBody').innerHTML=vsBody(p)})}
-};
 function lightbox(list,i){closeOverlay();const d=document.createElement('div');d.className='lb';d.setAttribute('role','dialog');
   const draw=()=>{d.innerHTML=`<img src="${list[i][0]}" alt="${esc(list[i][1])}"><button class="x" aria-label="ปิด">${ic('x')}</button><button style="left:16px" data-d="-1" aria-label="ก่อนหน้า">‹</button><button style="right:16px" data-d="1" aria-label="ถัดไป">›</button>`};
   draw();d.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target===d)d.remove();return}if(b.classList.contains('x'))d.remove();else{i=(i+ +b.dataset.d+list.length)%list.length;draw()}};document.body.appendChild(d)}
@@ -193,54 +60,8 @@ function shopCard(p,s,k){return`<article class="shop"><div class="sb" style="bac
 function shopPlaceholder(p){return`<article class="shop placeholder"><div class="sb" style="background-image:url(${IMG('shop',p.id)})">${badge(p,{label:false})}<span class="k">ช่องสำหรับร้านค้าถัดไป</span><span class="nm th">ชื่อร้านที่คนรู้จัก</span><span class="of">ชื่อร้านทางการ</span></div>
   <div class="shop-b"><div><p class="addr">หมู่ · ตำบล · อำเภอ · จังหวัดหนองบัวลำภู</p><ul><li><b>โทร</b><span>–</span></li><li><b>LINE</b><span>–</span></li><li><b>FB</b><span>–</span></li><li><b>IG</b><span>–</span></li></ul></div><div><div class="qr empty">QR<br>นำทาง</div></div></div>
   <a class="btn btn-g nav" href="entry.html?p=${p.id}">เพิ่มร้านค้าผ่านหน้า กรอกข้อมูล</a></article>`}
-function drawProductCharts(p){
-  const pa=p.pa,soft=isDark()?'rgba(255,255,255,.18)':'rgba(20,40,30,.16)',gold=css('--gold'),cur=p.m[S.y],prev=p.m[S.y-1];
-  mk('cMonth',{type:'bar',data:{labels:MONTHS,datasets:[{type:'bar',label:'ปี '+S.y,data:cur,backgroundColor:cur.map((_,k)=>S.mode==='M'&&k!==S.m-1?hexMix(pa,.55):pa),borderRadius:6,maxBarThickness:28,order:2},
-    ...(prev?[{type:'line',label:'ปี '+(S.y-1),data:prev,borderColor:gold,backgroundColor:gold,borderWidth:2,pointRadius:2.5,tension:.35,order:1}]:[])]},options:baseOpts()});
-  const ys=S.mode==='Y'?YEARS.filter(y=>y<=S.y):YEARS.filter(y=>p.m[y]&&p.m[y][S.m-1]!=null);
-  mk('cYear',{type:'bar',data:{labels:ys.map(y=>S.mode==='Y'?(y===LAST.y?y+' (9 ด.)':''+y):MONTHS[S.m-1]+' '+y),datasets:[{label:'มูลค่า',data:ys.map(y=>S.mode==='Y'?sum(p.m[y]):p.m[y][S.m-1]),backgroundColor:ys.map(y=>y===S.y?pa:hexMix(pa,.6)),borderRadius:8,maxBarThickness:56}]},options:baseOpts({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fB(c.raw)}}}})});
-  const tot=periodVal(p,S.y),ds=sum(p.dist),order=DISTRICTS.map((d,i)=>({d,v:tot*p.dist[i]/ds})).sort((a,b)=>b.v-a.v);
-  mk('cDist',{type:'bar',data:{labels:order.map(o=>o.d.replace('หนองบัวลำภู','')),datasets:[{label:'มูลค่า',data:order.map(o=>o.v),backgroundColor:order.map((_,i)=>i===0?pa:hexMix(pa,.25+i*.1)),borderRadius:5,maxBarThickness:18}]},
-    options:baseOpts({indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fB(c.raw)+' ('+(c.raw/tot*100).toFixed(0)+'%)'}}},scales:{x:{grid:{color:css('--line')},ticks:{color:css('--muted'),callback:v=>fShort(v),font:{family:'Kanit',size:10}},border:{display:false}},y:{grid:{display:false},ticks:{color:css('--ink'),font:{family:'Kanit',size:12}},border:{display:false}}}})});
-  const cs=sum(p.ch);
-  mk('cCh',{type:'doughnut',data:{labels:CHANNELS,datasets:[{data:p.ch.map(v=>v/cs*100),backgroundColor:[pa,hexMix(pa,.3),gold,hexMix(pa,.6),soft],borderColor:css('--surface'),borderWidth:2}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{color:css('--muted'),font:{family:'Kanit',size:11},boxWidth:10,usePointStyle:true}},tooltip:{callbacks:{label:c=>' '+c.label+': '+c.raw.toFixed(0)+'%'}}}}});
-}
 
 /* ================= รายงานและบทวิเคราะห์ ================= */
-PAGE_R.report=page=>{
-  const rows=P.map(p=>{const c=periodVal(p,S.y),q=periodVal(p,S.y-1);const r=p.ready.reduce((a,x)=>({n:a.n+x.n,ok:a.ok+x.ok,real:a.real+x.real}),{n:0,ok:0,real:0});return{p,c,q,g:q?c/q-1:null,r}});
-  const tot=sum(rows.map(x=>x.c)),pre=sum(rows.map(x=>x.q||0)),R0=readyAll();
-  const byV=[...rows].sort((a,b)=>b.c-a.c),byG=[...rows].sort((a,b)=>b.g-a.g),comm=rows.filter(x=>x.p.id!==2);
-  const lowR=[...rows].sort((a,b)=>a.r.ok/a.r.n-b.r.ok/b.r.n).slice(0,4);
-  const gaps=P.flatMap(p=>p.inds.filter(d=>d.st!=='R').map(d=>({p,d,pr:d.st==='N'?1:d.st===''?2:3})));
-  const byAg={};gaps.forEach(x=>{const k=x.d.ag;(byAg[k]=byAg[k]||[]).push(x)});
-  const agList=Object.entries(byAg).sort((a,b)=>b[1].filter(x=>x.pr<3).length-a[1].filter(x=>x.pr<3).length);
-  page.innerHTML=`
-  <div class="ph-title"><div><span class="eyebrow">Executive report</span><h1>รายงานและบทวิเคราะห์</h1><p>สรุปสถานการณ์สินค้าอัตลักษณ์ 14 รายการ สร้างอัตโนมัติจากข้อมูลล่าสุด · ${periodLabel()}</p></div>
-    <div class="row no-print"><button class="btn btn-g" type="button" id="rCsv">${ic('down')} CSV</button><button class="btn btn-g" type="button" id="rJson">${ic('down')} JSON</button><button class="btn btn-f" type="button" data-act="print">${ic('print')} พิมพ์ / บันทึก PDF</button></div></div>
-  <section class="card"><div class="card-h"><h3><span class="sec-no">1</span>บทสรุปสำหรับผู้บริหาร</h3><span class="note">สร้างจากข้อมูลล่าสุด · ตัวเลขที่ยังเป็นค่าจำลองแสดงรูปแบบรายงาน</span></div>
-    <div class="grid-2"><div class="rep-sum">
-      <p>${periodLabel()} สินค้าอัตลักษณ์ 14 รายการของจังหวัดหนองบัวลำภูมีมูลค่าการจำหน่ายรวม <b>${fB(tot)}</b> ${pre?`${tot>=pre?'เพิ่มขึ้น':'ลดลง'} <b>${pct(tot/pre-1)}</b> เมื่อเทียบ${prevLabel()}`:''} โดยไม่รวมอ้อยมีมูลค่า <b>${fB(sum(comm.map(x=>x.c)))}</b></p>
-      <p>สินค้าที่มีมูลค่าสูงสุด 3 อันดับ ได้แก่ ${byV.slice(0,3).map(x=>`<b>${esc(x.p.name)}</b> (${fB(x.c)})`).join(', ')} ส่วนสินค้าที่เติบโตเร็วที่สุดคือ ${byG.slice(0,3).map(x=>`<b>${esc(x.p.name)}</b> (${pct(x.g)})`).join(', ')}</p>
-      <p>ด้านข้อมูล หน่วยงานแจ้งว่ามีข้อมูล <b>${R0.ok} จาก ${R0.n} รายการ</b> และส่งค่าจริงแล้ว <b>${R0.real} รายการ</b> สินค้าที่ยังต้องเร่งจัดเก็บข้อมูล ได้แก่ ${lowR.map(x=>esc(x.p.name)).join(', ')}</p></div>
-      <div><h3 style="font-size:15px;margin-bottom:10px">ข้อเสนอเชิงนโยบาย</h3><ol class="recs">
-        <li><i>1</i><span>ส่งเสริมการตลาดออนไลน์และของฝากสำหรับ ${byG.slice(0,2).map(x=>esc(x.p.name)).join(' และ ')} ซึ่งเติบโตเร็ว เพื่อขยายฐานผู้ซื้อนอกจังหวัด</span></li>
-        <li><i>2</i><span>ยกระดับมาตรฐาน (อย./มผช./GI) ให้สินค้าแปรรูปที่ยังไม่มีการรับรอง เพื่อเข้าห้างและตลาดส่งออก</span></li>
-        <li><i>3</i><span>ประสานหน่วยงานเจ้าของข้อมูลนำข้อมูลขึ้นระบบบัญชีข้อมูลจังหวัด เพื่อให้แดชบอร์ดอัปเดตอัตโนมัติ</span></li>
-        <li><i>4</i><span>วางแผนกิจกรรมส่งเสริมการขายตามปฏิทินฤดูกาลของแต่ละสินค้า</span></li></ol></div></div></section>
-  <section class="card"><div class="card-h"><h3><span class="sec-no">2</span>ตัวชี้วัดทั้งหมด</h3><span class="note">ค่าล่าสุดและการเปลี่ยนแปลงเทียบปีก่อน</span></div>
-    <div class="scroll-x"><table class="t"><thead><tr><th>#</th><th>สินค้า</th><th class="r">มูลค่า</th><th class="r">เปลี่ยนแปลง</th><th class="r">ราคาเฉลี่ย</th><th class="r">ผู้ผลิต (ราย)</th><th class="r">ความพร้อมข้อมูล</th><th>สถานะ</th><th>หน่วยงานหลัก</th></tr></thead>
-    <tbody>${rows.map(x=>`<tr><td>${pad2(x.p.id)}</td><td><a href="${pFile(x.p.id)}">${esc(x.p.name)}</a></td><td class="r num">${fB(x.c)}</td><td class="r num" style="color:${x.g>=0?'var(--good)':'var(--bad)'}">${x.g==null?'–':pct(x.g)}</td><td class="r num">${nf.format(Math.round(x.p.priceY[S.y]))} <span class="note">${esc(x.p.priceU)}</span></td><td class="r num">${nf.format(x.p.prodY[S.y])}</td><td class="r num">${x.r.ok}/${x.r.n}</td><td>${x.r.real?pill('real'):pill('sim')}</td><td class="note">${esc(x.p.agency)}</td></tr>`).join('')}
-    <tr class="grp"><td></td><td>รวม</td><td class="r num">${fB(tot)}</td><td class="r num">${pre?pct(tot/pre-1):'–'}</td><td></td><td class="r num">${nf.format(sum(P.map(p=>p.prodY[S.y])))}</td><td class="r num">${R0.ok}/${R0.n}</td><td></td><td></td></tr></tbody></table></div></section>
-  <section class="card"><div class="card-h"><h3><span class="sec-no">3</span>ข้อมูลที่ต้องบูรณาการเพิ่ม</h3><span class="note">เรียงตามหน่วยงาน · ไม่มีข้อมูลก่อน แล้วจึงรอยืนยัน</span></div>
-    <div style="display:grid;gap:10px">${agList.map(([ag,L])=>{const n1=L.filter(x=>x.pr===1).length,n2=L.filter(x=>x.pr===2).length,n3=L.filter(x=>x.pr===3).length;
-      return`<details class="acc"><summary><span class="cell" style="background:${n1?'color-mix(in srgb,var(--bad) 15%,transparent)':'var(--surface-3)'}">${L.length}</span><b>${esc(ag)}</b><span class="note">${n1?`ไม่มีข้อมูล ${n1} · `:''}รอยืนยัน ${n2} · มีข้อมูลรอส่งค่า ${n3}</span><span>${ic('arrowR')}</span></summary>
-      <div class="scroll-x"><table class="t"><tbody>${L.sort((a,b)=>a.pr-b.pr).map(x=>`<tr><td><code>${x.d.code}</code></td><td>${esc(x.p.name)}</td><td>${esc(x.d.n)}</td><td>${pill(DS.status(x.d))}</td></tr>`).join('')}</tbody></table></div></details>`}).join('')}</div></section>
-  <div class="src-line"><span><b>ที่มาของตัวเลข</b> ${APP.survey} และหน่วยงานเจ้าของข้อมูล 14 สินค้า</span><a href="sources.html">ดูทะเบียนชุดข้อมูลทั้งหมด ›</a></div>`;
-  $('#rCsv').onclick=()=>download('12plus_report.csv',[csvRow(['no','product','value','change','price','price_unit','producers','ready','total_items','agency']),...rows.map(x=>csvRow([x.p.id,x.p.name,Math.round(x.c),x.g==null?'':(x.g*100).toFixed(2),Math.round(x.p.priceY[S.y]),x.p.priceU,x.p.prodY[S.y],x.r.ok,x.r.n,x.p.agency]))].join('\n'));
-  $('#rJson').onclick=()=>download('12plus_report.json',JSON.stringify({period:periodLabel(),asOf:APP.asOf,products:rows.map(x=>({no:x.p.id,name:x.p.name,value:Math.round(x.c),change:x.g,producers:x.p.prodY[S.y],indicators:x.p.inds.map(d=>({code:d.code,name:d.n,value:d.val,unit:d.u,agency:d.ag,status:DS.status(d)}))}))},null,2),'application/json');
-};
 
 /* ================= แหล่งข้อมูลและที่มา ================= */
 PAGE_R.sources=page=>{

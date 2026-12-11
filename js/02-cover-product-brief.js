@@ -63,42 +63,6 @@ PAGE_R.cover=page=>{
 };
 
 /* ================= ภาพรวม ================= */
-PAGE_R.overview=page=>{
-  const tot=sum(P.map(p=>periodVal(p,S.y))),pre=sum(P.map(p=>periodVal(p,S.y-1)||0)),prod=sum(P.map(p=>p.prodY[S.y])),R0=readyAll();
-  const ex=tot-periodVal(byId(2),S.y),exp=pre-(periodVal(byId(2),S.y-1)||0);
-  page.innerHTML=`
-  <section class="ov-hero"><div class="bg"></div><div class="hx-grid" aria-hidden="true"></div><canvas class="fx-dust" aria-hidden="true"></canvas><div class="ov-txt">
-    <span class="eyebrow">${L('ภาพรวม','Overview')} · ${periodLabel()}</span>
-    <h1>${L('ของดี <em>14 อย่าง</em><br>จากแผ่นดินหนองบัวลำภู','<em>14 signature</em><br>products of Nong Bua Lam Phu')}</h1>
-    <p>${L('มูลค่าการจำหน่าย การเติบโต และความพร้อมของข้อมูลทุกสินค้าในหน้าเดียว แตะการ์ดสินค้าเพื่อดูเรื่องราว ตัวเลข และแหล่งซื้อ','Sales value, growth and data readiness for every product on one page. Tap a card for its story, figures and where to buy.')}</p>
-    <div class="cta"><a class="btn btn-f" href="${pFile(1)}">${L('เริ่มชมสินค้าชิ้นแรก','Start the tour')} ${ic('arrowR')}</a><button class="btn btn-glass" type="button" data-act="present">${ic('play')} ${L('นำเสนอเต็มจอ','Present full screen')}</button></div></div></section>
-  ${ticker()}
-  <div class="kpis">
-    ${kpi(L('มูลค่าจำหน่ายรวม 14 สินค้า','Total sales, 14 products'),fmtBaht(tot).n,fmtBaht(tot).u,grTxt(tot,pre),tot>=pre?'pos':'neg',pill('sim'))}
-    ${kpi(L('มูลค่ารวม ไม่รวมอ้อย','Total excluding sugarcane'),fmtBaht(ex).n,fmtBaht(ex).u,grTxt(ex,exp),ex>=exp?'pos':'neg',L('ดูสินค้าชุมชนโดยไม่ถูกอ้อยกลบ','Community products without the sugarcane effect'))}
-    ${kpi(L('เกษตรกร ช่างทอ และผู้ผลิต','Farmers, weavers & makers'),nf.format(prod),L('ราย','people'),L('รวม 14 สินค้า · ปี ','All 14 products · ')+yCE(S.y),'',pill('sim'))}
-    ${kpi(L('รายการข้อมูลที่หน่วยงานมี','Data items available'),R0.ok,'/ '+R0.n,L('ส่งค่าจริงแล้ว ','Actual values received: ')+R0.real,'',pill('real'))}
-  </div>
-  ${nowStrip()}
-  <section><div class="card-h"><h3 style="font-size:18px">${L('สินค้าอัตลักษณ์ 14 รายการ','14 identity products')}</h3><span class="note">${L('เรียงตามแบบสำรวจรายการข้อมูล · แตะเพื่อดูรายละเอียด','In survey order · tap for details')}</span></div><div class="tiles">${P.map(tile).join('')}</div></section>
-  <div class="grid-2">
-    <div class="card"><div class="card-h"><h3>${L('มูลค่ารวมรายเดือน','Monthly total value')}</h3><span class="note">${yCE(S.y)} vs ${yCE(S.y-1)}</span></div><div class="chart-box"><canvas id="oMonth"></canvas></div></div>
-    <div class="card"><div class="card-h"><h3>${L('อันดับมูลค่า (ไม่รวมอ้อย)','Ranking by value (excl. sugarcane)')}</h3><span class="note">${periodLabel()}</span></div><div class="chart-box" style="height:330px"><canvas id="oRank"></canvas></div></div>
-  </div>
-  <div class="grid-2e">
-    <a class="teaser" href="insights.html"><span class="eyebrow">${L('วิเคราะห์เชิงกลยุทธ์','Strategic insights')}</span><b>${L('สินค้าไหนเป็นดาวเด่น ดาวรุ่ง หรือต้องเร่งพัฒนา','Which products are stars, risers or need a push')}</b><span>${L('พร้อมมูลค่าเพิ่มจากการแปรรูป และปฏิทินของดีทั้งปี','Plus value added by processing and the seasonal calendar')} ${ic('arrowR')}</span></a>
-    <a class="teaser map" href="map.html"><span class="eyebrow">${L('แผนที่แหล่งผลิต','Production map')}</span><b>${L('แต่ละอำเภอเด่นสินค้าอะไร','What each district is known for')}</b><span>${L('มูลค่ารายอำเภอ 6 อำเภอ','Value across 6 districts')} ${ic('arrowR')}</span></a>
-  </div>
-  <section class="card"><div class="card-h"><h3>${L('ความพร้อมข้อมูลรายสินค้า','Data readiness by product')}</h3><span class="note">${L('รายการที่หน่วยงานแจ้งว่ามีข้อมูล / รายการทั้งหมด','Items available / total items')}</span></div>
-    <div class="scroll-x"><table class="t"><thead><tr><th>${L('สินค้า','Product')}</th><th>${L('หน่วยงานหลัก','Lead agency')}</th>${CHAPTERS.map(c=>`<th class="r">${L(c.t,c.en)}</th>`).join('')}<th class="r">${L('ส่งค่าจริง','Actual')}</th></tr></thead>
-    <tbody>${P.map(p=>`<tr><td><a href="${pFile(p.id)}" style="font-family:var(--f-head)">${pad2(p.id)} ${esc(pname(p))}</a> ${giTag(p)}</td><td style="color:var(--muted)">${esc(p.agency)}</td>${p.ready.map(r=>{const x=r.ok/r.n;return`<td class="r"><span class="cell num" style="background:${x?`color-mix(in srgb,var(--good) ${Math.round(15+x*70)}%,var(--surface))`:'var(--surface-3)'};color:${x>.6?'#fff':'var(--ink)'}">${r.ok}/${r.n}</span></td>`}).join('')}<td class="r num">${sum(p.ready.map(r=>r.real))||'–'}</td></tr>`).join('')}</tbody></table></div></section>`;
-  const ms=S.y===LAST.y?LAST.m:12;
-  mk('oMonth',{type:'bar',data:{labels:MO(),datasets:[{type:'bar',label:String(yCE(S.y)),data:MONTHS.map((_,k)=>k>=ms?null:sum(P.map(p=>p.m[S.y][k]))),backgroundColor:css('--forest')||'#0F4A37',borderRadius:6,maxBarThickness:28,order:2},
-    {type:'line',label:String(yCE(S.y-1)),data:MONTHS.map((_,k)=>sum(P.map(p=>p.m[S.y-1]?.[k]))),borderColor:css('--gold'),backgroundColor:css('--gold'),borderWidth:2,pointRadius:2.5,tension:.35,order:1}]},options:baseOpts()});
-  const rk=[...P].filter(p=>p.id!==2).sort((a,b)=>periodVal(b,S.y)-periodVal(a,S.y));
-  mk('oRank',{type:'bar',data:{labels:rk.map(p=>pname(p)),datasets:[{label:L('มูลค่า','Value'),data:rk.map(p=>periodVal(p,S.y)),backgroundColor:rk.map(p=>p.pa),borderRadius:5,maxBarThickness:18}]},
-    options:baseOpts({indexAxis:'y',onClick:(e,els)=>{if(els[0])go(pFile(rk[els[0].index].id))},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fB(c.raw)}}},scales:{x:{grid:{color:css('--line')},border:{display:false},ticks:{color:css('--muted'),callback:v=>fShort(v),font:{family:'Kanit',size:10}}},y:{grid:{display:false},border:{display:false},ticks:{color:css('--ink'),font:{family:'Kanit',size:12}}}}})});
-};
 
 /* ================= มูลค่าเพิ่มจากการแปรรูป ================= */
 function vaBlock(p,compact){const v=VA[p.id];if(!v)return'';const mx=v[2][2],m=vaMult(p);
@@ -166,7 +130,7 @@ PAGE_R.product=(page,p)=>{
     <div class="src-line" style="margin-top:16px"><span><b>${L('แหล่งที่มา','Source')}</b> ${ags.map(esc).join(' · ')}</span><span><b>${L('อ้างอิง','Reference')}</b> ${APP.survey}</span><span><b>${L('การเชื่อมต่อ','Connection')}</b> ${api&&api.n?`API ${api.n} · ${new Date(api.t).toLocaleDateString('th-TH')}`:L('รอข้อมูลเข้าระบบบัญชีข้อมูลจังหวัด','Awaiting provincial data catalog')}</span><a href="sources.html">${L('ทะเบียนข้อมูลทั้งหมด ›','All data sources ›')}</a></div>
   </section>
   <section><div class="card-h"><h3 style="font-size:18px">${L('แกลเลอรีสินค้า','Gallery')}</h3><span class="note">${L('แตะเพื่อดูภาพขยาย','Tap to enlarge')}</span></div>
-    <div class="gal" id="gal">${[['b','พร้อมเสิร์ฟถึงมือคุณ','Ready for you','3/4'],['maker','มือผู้ผลิต · ภาพประกอบ','Maker hands · illustrative','2/3'],['post','ภาพประชาสัมพันธ์','Promotional','2/3'],['pack','บรรจุภัณฑ์','Packaging','1/1'],['a','ต้นทางที่หนองบัวลำภู','At the source','16/9'],['shop','นำเสนอ','Showcase','3/2'],['kv','Key Visual','Key visual','16/9']].map(([k,t,e,r],j)=>`<figure data-i="${j}" style="aspect-ratio:${r}"><img src="${IMG(k,p.id)}" alt="${esc(pname(p))} · ${L(t,e)}" decoding="async"><figcaption>${L(t,e)}</figcaption></figure>`).join('')}</div></section>
+    <div class="gal" id="gal">${[['b','พร้อมเสิร์ฟถึงมือคุณ','Ready for you','3/4'],['maker','มือผู้ผลิต · ภาพประกอบ','Maker hands · illustrative','2/3'],['post','ภาพประชาสัมพันธ์','Promotional','2/3'],['pack','บรรจุภัณฑ์','Packaging','1/1'],['a','ต้นทางที่หนองบัวลำภู','At the source','16/9'],['shop','นำเสนอ','Showcase','3/2'],['kv','Key Visual','Key visual','16/9']].map(([k,t,e,r],j)=>`<figure data-i="${j}" style="aspect-ratio:${r}"><img src="${IMG(k,p.id)}" alt="${esc(pname(p))} · ${L(t,e)}" decoding="async" loading="lazy"><figcaption>${L(t,e)}</figcaption></figure>`).join('')}</div></section>
   <div class="grid-3">
     <div class="card"><div class="card-h"><h3>${L('แหล่งผลิตรายอำเภอ','Production by district')}</h3><a class="note" href="map.html?p=${p.id}">${L('ดูแผนที่ ›','Map ›')}</a></div><div class="chart-box sm"><canvas id="cDist"></canvas></div></div>
     <div class="card"><div class="card-h"><h3>${L('ช่องทางการจำหน่าย','Sales channels')}</h3><span class="note">%</span></div><div class="chart-box sm"><canvas id="cCh"></canvas></div></div>
@@ -202,39 +166,6 @@ function drawProductCharts(p){
 }
 
 /* ================= วิเคราะห์เชิงกลยุทธ์ ================= */
-PAGE_R.insights=page=>{
-  const rows=P.map(p=>{const c=periodVal(p,S.y),q=periodVal(p,S.y-1);return{p,c,g:q?c/q-1:0}});
-  const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
-  const mg=med(rows.map(r=>r.g)),mv=med(rows.map(r=>r.c));
-  const quad=r=>r.c>=mv?(r.g>=mg?0:1):(r.g>=mg?2:3);
-  const Q=[{t:'ดาวเด่น',e:'Stars',d:'มูลค่าสูง เติบโตเร็ว · รักษาโมเมนตัม ขยายตลาดใหม่',de:'High value, fast growth · keep momentum, open new markets',c:'#1E8A52'},
-    {t:'ทำรายได้หลัก',e:'Cash earners',d:'มูลค่าสูง เติบโตช้า · ยกระดับมาตรฐาน เพิ่มมูลค่าแปรรูป',de:'High value, slow growth · lift standards and processing',c:'#B1832A'},
-    {t:'ดาวรุ่ง',e:'Rising stars',d:'มูลค่ายังน้อย เติบโตเร็ว · ลงทุนสร้างแบรนด์ ช่องทางออนไลน์',de:'Smaller value, fast growth · invest in brand and online channels',c:'#22789B'},
-    {t:'ต้องเร่งพัฒนา',e:'Needs a push',d:'มูลค่าน้อย เติบโตช้า · หาจุดขายใหม่ จับคู่ผู้ซื้อ',de:'Smaller value, slow growth · new selling points, buyer matching',c:'#C2386F'}];
-  const vaR=[...P].filter(p=>VA[p.id]).sort((a,b)=>vaMult(b)-vaMult(a));
-  page.innerHTML=`
-  <div class="ph-title"><div><span class="eyebrow">Strategic insights · ${periodLabel()}</span><h1>${PT('insights')}</h1><p>${L('จัดกลุ่มสินค้าตามมูลค่าและการเติบโต ดูมูลค่าเพิ่มจากการแปรรูป และปฏิทินของดีทั้งปี เพื่อวางแผนส่งเสริมให้ตรงจุด','Group products by value and growth, see the value added by processing, and plan promotions with the seasonal calendar.')}</p></div></div>
-  <section class="card"><div class="card-h"><h3><span class="sec-no">1</span>${L('แผนภาพจัดกลุ่มสินค้า','Product portfolio matrix')}</h3><span class="note">${L('แกนนอน = การเติบโต · แกนตั้ง = มูลค่า (สเกลลอการิทึม) · ขนาดวง = จำนวนผู้ผลิต','x = growth · y = value (log) · size = producers')}</span></div>
-    <div class="grid-2"><div class="chart-box" style="height:460px"><canvas id="qChart"></canvas></div>
-    <div class="qleg">${Q.map((q,k)=>`<div class="q" style="--qc:${q.c}"><b>${L(q.t,q.e)}</b><span>${L(q.d,q.de)}</span><div class="qp">${rows.filter(r=>quad(r)===k).map(r=>`<a href="${pFile(r.p.id)}">${badge(r.p,{label:false})}${esc(pname(r.p))}</a>`).join('')||'<span class="note">–</span>'}</div></div>`).join('')}</div></div>
-    <p class="note" style="margin:10px 0 0">${L('เส้นแบ่งใช้ค่ามัธยฐานของ 14 สินค้า · ตัวเลขจำลอง รอข้อมูลจริง','Dividers at the median of 14 products · simulated figures')}</p></section>
-  <section class="card"><div class="card-h"><h3><span class="sec-no">2</span>${L('มูลค่าเพิ่มจากการแปรรูป','Value added by processing')}</h3><span class="note">${L('ราคาสินค้าพร้อมขาย ÷ ราคาวัตถุดิบ · ค่าจำลอง','Retail price ÷ raw price · simulated')}</span></div>
-    <div class="grid-2"><div class="chart-box" style="height:420px"><canvas id="vaChart"></canvas></div><div style="display:grid;gap:10px;align-content:start"><p style="margin:0">${L('สินค้าที่แปรรูปแล้วราคาเพิ่มขึ้นหลายเท่า คือโอกาสสร้างรายได้ให้ชุมชน ','Products whose price multiplies after processing are the strongest income opportunities — ')}<b>${esc(pname(vaR[0]))}</b> ${L('เพิ่มมูลค่าได้สูงสุด','leads at')} ×${KX(vaMult(vaR[0]))}</p>${vaBlock(vaR[0],true)}<div class="row">${vaR.slice(1,6).map(p=>`<a class="chipx" href="${pFile(p.id)}">${esc(pname(p))} <b>×${KX(vaMult(p))}</b></a>`).join('')}</div></div></div></section>
-  <section class="card" id="heat"><div class="card-h"><h3><span class="sec-no">3</span>${L('ปฏิทินของดีทั้งปี','Seasonal calendar')}</h3><span class="note">${L('สีเข้ม = ช่วงที่มีสินค้ามาก · กรอบ = เดือนนี้','Darker = more supply · outlined = this month')}</span></div>
-    <div class="scroll-x"><table class="heat"><thead><tr><th>${L('สินค้า','Product')}</th>${MO().map((m,k)=>`<th class="${k+1===MON_NOW?'now':''}">${m}</th>`).join('')}</tr></thead><tbody>
-    ${P.map(p=>{const mx=Math.max(...p.season);return`<tr><td><a href="${pFile(p.id)}">${pad2(p.id)} ${esc(pname(p))}</a></td>${p.season.map((w,k)=>`<td class="${k+1===MON_NOW?'now':''}"><i style="background:${p.pa};opacity:${(.08+.92*Math.pow(w/mx,1.6)).toFixed(2)}" title="${esc(pname(p))} · ${MOF()[k]}"></i></td>`).join('')}</tr>`}).join('')}</tbody></table></div></section>`;
-  const pts=rows.map(r=>({x:r.g*100,y:r.c,r:Math.max(6,Math.sqrt(r.p.prodY[S.y])/3.2),p:r.p}));
-  const labelPlugin={id:'lbl',afterDatasetsDraw(ch){const ctx=ch.ctx;ctx.save();ctx.font='12px Kanit, sans-serif';ctx.fillStyle=css('--ink');ctx.textBaseline='middle';
-    ch.getDatasetMeta(0).data.forEach((el,k)=>{ctx.fillText(pname(pts[k].p),el.x+pts[k].r+4,el.y)});
-    const xs=ch.scales.x,ys=ch.scales.y;ctx.strokeStyle=css('--muted');ctx.setLineDash([4,4]);ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(xs.getPixelForValue(mg*100),ys.top);ctx.lineTo(xs.getPixelForValue(mg*100),ys.bottom);ctx.moveTo(xs.left,ys.getPixelForValue(mv));ctx.lineTo(xs.right,ys.getPixelForValue(mv));ctx.stroke();
-    ctx.globalAlpha=.55;ctx.setLineDash([]);ctx.font='600 13px Kanit, sans-serif';ctx.fillStyle=Q[0].c;ctx.textAlign='right';ctx.fillText(L(Q[0].t,Q[0].e),xs.right-6,ys.top+12);ctx.fillStyle=Q[1].c;ctx.textAlign='left';ctx.fillText(L(Q[1].t,Q[1].e),xs.left+6,ys.top+12);
-    ctx.fillStyle=Q[2].c;ctx.textAlign='right';ctx.fillText(L(Q[2].t,Q[2].e),xs.right-6,ys.bottom-12);ctx.fillStyle=Q[3].c;ctx.textAlign='left';ctx.fillText(L(Q[3].t,Q[3].e),xs.left+6,ys.bottom-12);ctx.restore()}};
-  mk('qChart',{type:'bubble',data:{datasets:[{data:pts,backgroundColor:pts.map(d=>d.p.pa+'CC'),borderColor:pts.map(d=>d.p.pa),borderWidth:1.5}]},plugins:[labelPlugin],
-    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{right:70}},onClick:(e,els)=>{if(els[0])go(pFile(pts[els[0].index].p.id))},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+pname(pts[c.dataIndex].p)+': '+fB(pts[c.dataIndex].y)+' · '+pct(pts[c.dataIndex].x/100)}}},
-      scales:{x:{title:{display:true,text:L('การเติบโตเทียบปีก่อน (%)','Growth YoY (%)'),color:css('--muted'),font:{family:'Kanit'}},grid:{color:css('--line')},ticks:{color:css('--muted'),callback:v=>v+'%'}},y:{type:'logarithmic',title:{display:true,text:L('มูลค่าจำหน่าย','Sales value'),color:css('--muted'),font:{family:'Kanit'}},grid:{color:css('--line')},ticks:{color:css('--muted'),callback:v=>[1e6,1e7,1e8,1e9].includes(v)?fShort(v):''}}}}});
-  mk('vaChart',{type:'bar',data:{labels:vaR.map(p=>pname(p)),datasets:[{label:'×',data:vaR.map(vaMult),backgroundColor:vaR.map(p=>p.pa),borderRadius:5,maxBarThickness:18}]},
-    options:baseOpts({indexAxis:'y',onClick:(e,els)=>{if(els[0])go(pFile(vaR[els[0].index].id))},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' ×'+KX(c.raw)}}},scales:{x:{type:'logarithmic',grid:{color:css('--line')},border:{display:false},ticks:{color:css('--muted'),callback:v=>[1,2,5,10,20,50,100].includes(v)?'×'+v:''}},y:{grid:{display:false},border:{display:false},ticks:{color:css('--ink'),font:{family:'Kanit',size:12}}}}})});
-};
 
 /* ================= แผนที่แหล่งผลิต ================= */
 function mapSVG(vals,sel){
@@ -252,33 +183,6 @@ function mapSVG(vals,sel){
     ${out.map(o=>`<path d="${o.d}" data-d="${o.i}" fill="${pa}" fill-opacity="${(.12+.78*o.t).toFixed(2)}" stroke="var(--surface)" stroke-width="2"/>`).join('')}
     ${out.map(o=>`<g class="lbl" transform="translate(${o.cx.toFixed(0)} ${o.cy.toFixed(0)})"><text text-anchor="middle" y="-4" class="dn">${esc(L(DISTRICTS[o.i].replace('เมืองหนองบัวลำภู','เมืองฯ'),DISTRICTS_EN[o.i]))}</text><text text-anchor="middle" y="14" class="dv">${fShort(vals[o.i])}</text></g>`).join('')}</svg>`;
 }
-PAGE_R.map=page=>{
-  let sel=+(R.q&&R.q.get('p'))||0,di=store.sget('nbl12-mapd',3);
-  const draw=()=>{
-    const p=sel?byId(sel):null;const L0=p?[p]:P;
-    const vals=DISTRICTS.map((_,i)=>sum(L0.map(x=>distVal(x,i))));const tot=sum(vals);
-    const top=P.map(x=>({p:x,v:distVal(x,di)})).sort((a,b)=>b.v-a.v);const tv=sum(top.map(t=>t.v));
-    page.style.setProperty('--pa',p?p.pa:(css('--forest')||'#0F4A37'));
-    page.innerHTML=`
-    <div class="ph-title"><div><span class="eyebrow">Production map · ${periodLabel()}</span><h1>${PT('map')}</h1><p>${L('มูลค่าการจำหน่ายแยกตามอำเภอ เลือกสินค้าเพื่อดูแหล่งผลิต หรือแตะอำเภอเพื่อดูสินค้าเด่น','Sales value by district. Pick a product to see where it is made, or tap a district to see its leading products.')}</p></div></div>
-    <div class="mchips"><button type="button" data-s="0" aria-pressed="${!sel}">${L('ทั้ง 14 สินค้า','All 14 products')}</button>${P.map(x=>`<button type="button" data-s="${x.id}" aria-pressed="${sel===x.id}" style="--c:${x.pa}">${badge(x,{label:false})}${esc(pname(x))}</button>`).join('')}</div>
-    <div class="grid-2">
-      <section class="card map-card"><div class="card-h"><h3>${p?esc(pname(p)):L('มูลค่ารวม 14 สินค้า','Total of 14 products')}</h3><span class="note">${fB(tot)}</span></div>${mapSVG(vals,p)}
-        <div class="mleg"><span>${L('น้อย','Low')}</span><i style="background:linear-gradient(90deg,color-mix(in srgb,var(--pa) 14%,transparent),var(--pa))"></i><span>${L('มาก','High')}</span></div></section>
-      <section class="card"><div class="card-h"><h3>${ic('map')} ${esc(L(DISTRICTS[di],'Amphoe '+DISTRICTS_EN[di]))}</h3><span class="note">${L('สัดส่วน','Share')} ${(vals[di]/tot*100).toFixed(1)}%</span></div>
-        <div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:14px">${kpi(L('มูลค่าในอำเภอ','Value in district'),fmtBaht(vals[di]).n,fmtBaht(vals[di]).u,p?esc(pname(p)):L('รวม 14 สินค้า','All products'),'',pill('sim'))}${kpi(L('สินค้าเด่นอันดับ 1','Top product'),esc(pname(top[0].p)),'',fB(top[0].v),'','')}</div>
-        <h4 style="font-family:var(--f-head);font-size:14px;margin:0 0 8px">${L('สินค้าเด่นของอำเภอ (ไม่รวมอ้อย)','Leading products (excl. sugarcane)')}</h4>
-        <div class="dlist">${top.filter(t=>t.p.id!==2).slice(0,8).map(t=>`<a href="${pFile(t.p.id)}"><span>${badge(t.p,{label:false})}${esc(pname(t.p))}</span><i style="width:${t.v/top.filter(x=>x.p.id!==2)[0].v*100}%;background:${t.p.pa}"></i><b class="num">${fShort(t.v)}</b></a>`).join('')}</div></section>
-    </div>
-    <section class="card"><div class="card-h"><h3>${L('ตารางรายอำเภอ','District table')}</h3><span class="note">${L('ค่าจำลองจากสัดส่วนแหล่งผลิต รอข้อมูลรายอำเภอจริง','Simulated from production shares')}</span></div>
-      <div class="scroll-x"><table class="t"><thead><tr><th>${L('อำเภอ','District')}</th><th class="r">${p?esc(pname(p)):L('มูลค่ารวม','Total')}</th><th class="r">%</th><th>${L('สินค้าเด่น 3 อันดับ (ไม่รวมอ้อย)','Top 3 (excl. sugarcane)')}</th></tr></thead><tbody>
-      ${DISTRICTS.map((d,i)=>{const t3=P.filter(x=>x.id!==2).map(x=>({x,v:distVal(x,i)})).sort((a,b)=>b.v-a.v).slice(0,3);return`<tr${i===di?' style="background:var(--surface-3)"':''}><td><button class="linkb" type="button" data-di="${i}">${esc(L(d,DISTRICTS_EN[i]))}</button></td><td class="r num">${fB(vals[i])}</td><td class="r num">${(vals[i]/tot*100).toFixed(1)}</td><td>${t3.map(t=>esc(pname(t.x))).join(' · ')}</td></tr>`}).join('')}</tbody></table></div></section>`;
-    $$('[data-s]',page).forEach(b=>b.onclick=()=>{sel=+b.dataset.s;draw()});
-    $$('.nblmap path,[data-di]',page).forEach(el=>el.addEventListener('click',()=>{di=+(el.dataset.d??el.dataset.di);store.sset('nbl12-mapd',di);draw()}));
-    $$('.nblmap path',page).forEach(el=>{if(+el.dataset.d===di)el.classList.add('on')});
-  };
-  draw();
-};
 
 /* ================= สรุป 1 หน้า A4 ================= */
 PAGE_R.brief=page=>{

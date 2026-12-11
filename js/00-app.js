@@ -81,7 +81,6 @@ const IC={
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 
 /* ---------- identity: brand mark & product badges ---------- */
-const MARK=(c1='#0F4A37',c2='#C2386F')=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5C25 11 25.5 19 20 26C14.5 19 15 11 20 3.5Z" fill="${c1}"/><path d="M20 26C13.5 24.5 8.5 18.5 7.5 10.5C14 12.5 18.5 18 20 26Z" fill="${c2}"/><path d="M20 26C26.5 24.5 31.5 18.5 32.5 10.5C26 12.5 21.5 18 20 26Z" fill="${c2}"/><path d="M6 31.5q3.5-2.2 7 0t7 0t7 0t7 0M10 36q3.5-2.2 7 0t7 0t6 0" fill="none" stroke="${c1}" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICON={ /* ไอคอนสินค้า ใช้รหัสตามลำดับแบบสำรวจ */
  1:'<path d="M24 44C25 32 27 20 30 7M24 40C18 34 14 32 9 32"/><g fill="currentColor" stroke="none"><ellipse cx="27" cy="12" rx="2.2" ry="4.2" transform="rotate(-30 27 12)"/><ellipse cx="33" cy="15" rx="2.2" ry="4.2" transform="rotate(35 33 15)"/><ellipse cx="25.5" cy="19.5" rx="2.2" ry="4.2" transform="rotate(-30 25.5 19.5)"/><ellipse cx="31.5" cy="22.5" rx="2.2" ry="4.2" transform="rotate(35 31.5 22.5)"/><ellipse cx="24.5" cy="27" rx="2.2" ry="4.2" transform="rotate(-30 24.5 27)"/><ellipse cx="30" cy="30" rx="2.2" ry="4.2" transform="rotate(35 30 30)"/></g>',
  2:'<path d="M18 44V9M28 44V13M15 17h6M15 27h6M15 37h6M25 21h6M25 31h6M25 41h6M28 13C31 7 37 4 42 4C38 9 33 11 28 15M18 9C15 5 10 3 6 4C9 8 14 9 18 11"/>',
@@ -154,7 +153,9 @@ addEventListener('popstate',()=>{const r=parse(location.href);if(r){R=r;render()
 /* ---------- charts registry ---------- */
 const charts=[];
 function killCharts(){while(charts.length)charts.pop().destroy()}
-function mk(id,cfg){const c=document.getElementById(id);if(!c||!window.Chart)return;charts.push(new Chart(c,cfg))}
+/* สร้างกราฟหลังตัวแสดงผลทุกชั้นทำงานเสร็จ: ชั้นหลัง ๆ มักลบส่วนที่ชั้นก่อนวาดไว้ จึงไม่ต้องวาดกราฟที่ถูกทิ้งแล้ว */
+function mk(id,cfg){const c=document.getElementById(id);if(!c||!window.Chart)return;
+  queueMicrotask(()=>{if(c.isConnected&&!Chart.getChart(c))charts.push(new Chart(c,cfg))})}
 function baseOpts(extra={}){const ink=css('--muted'),line=css('--line');
   return Object.assign({responsive:true,maintainAspectRatio:false,animation:{duration:500},
     plugins:{legend:{labels:{color:ink,font:{family:'Kanit, Sarabun, sans-serif',size:14},boxWidth:12,boxHeight:12,usePointStyle:true}},
